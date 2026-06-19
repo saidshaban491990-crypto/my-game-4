@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي نظم الحشائش والصحاري - أ. سعيد شعبان</title>
+    <style>
+        :root { --primary: #1e3a8a; --accent: #d4af37; --success: #059669; --danger: #dc2626; --bg: #f0f4f8; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #cbd5e1; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; flex-direction: column; padding: 15px; }
+        .stages-nav { display: flex; width: 100%; max-width: 900px; background: white; border-radius: 15px; margin-bottom: 15px; border: 3px solid var(--primary); overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+        .stage-item { flex: 1; padding: 15px 5px; font-size: 13px; font-weight: bold; text-align: center; color: #475569; border-left: 1px solid #e2e8f0; transition: all 0.4s ease; }
+        .stage-item.current { background: var(--accent); color: #1e3a8a; }
+        .stage-item.done { background: var(--primary); color: white; opacity: 0.9; }
+        .main-card { width: 100%; max-width: 900px; background: white; border-radius: 30px; box-shadow: 0 25px 50px rgba(0,0,0,0.2); border: 4px solid var(--primary); overflow: hidden; position: relative; }
+        .top-nav-bar { background: linear-gradient(135deg, var(--primary), #1e40af); color: white; padding: 20px; text-align: center; border-bottom: 4px solid var(--accent); }
+        .section-label { font-size: 24px; font-weight: 900; margin: 0; }
+        .content { padding: 40px; text-align: center; min-height: 450px; }
+        .teacher-img { width: 120px; height: 120px; border-radius: 50%; border: 5px solid var(--accent); object-fit: cover; }
+        .intro-name { font-size: 26px; font-weight: 900; color: var(--primary); margin: 5px 0; }
+        .q-card { background: var(--bg); border-radius: 25px; padding: 35px; margin-bottom: 30px; border: 2px dashed var(--primary); min-height: 160px; display: flex; align-items: center; justify-content: center; }
+        .q-text { font-size: 24px; font-weight: 800; color: #0f172a; line-height: 1.7; }
+        .btn-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media(min-width: 600px) { .btn-grid { grid-template-columns: 1fr 1fr; } }
+        .btn-opt { background: white; border: 3px solid #e2e8f0; padding: 20px; border-radius: 20px; font-size: 20px; font-weight: 800; cursor: pointer; transition: 0.3s; color: var(--primary); text-align: right; }
+        .btn-opt:hover { border-color: var(--accent); background: #f8fafc; }
+        .correct { background: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+        .wrong { background: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+        input { width: 100%; max-width: 450px; padding: 18px; border-radius: 15px; border: 3px solid #cbd5e1; text-align: center; font-size: 22px; margin-bottom: 25px; outline: none; }
+        input:focus { border-color: var(--primary); }
+        .btn-main { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border: none; padding: 20px 70px; border-radius: 20px; font-size: 26px; font-weight: 900; cursor: pointer; transition: 0.3s; }
+        .btn-main:hover { transform: scale(1.05); }
+        .footer-identity { background: #f8fafc; padding: 15px; border-top: 3px solid var(--accent); color: var(--primary); font-weight: 800; font-size: 18px; display: flex; justify-content: center; align-items: center; gap: 20px; }
+        .screen { display: none; }
+        .active-screen { display: block; }
+        #feedback { display: none; margin-top: 20px; padding: 15px; border-radius: 15px; font-weight: bold; background: #ecfdf5; color: #065f46; font-size: 18px; border-right: 8px solid var(--success); text-align: right; }
+    </style>
+</head>
+<body>
+
+    <div class="stages-nav" id="stagesNav" style="display:none;">
+        <div class="stage-item">صواب وخطأ</div>
+        <div class="stage-item">بم تفسر؟</div>
+        <div class="stage-item">ما النتائج؟</div>
+        <div class="stage-item">ما المقصود؟</div>
+        <div class="stage-item">أكمل الفراغ</div>
+    </div>
+
+    <audio id="sCor" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3" preload="auto"></audio>
+    <audio id="sErr" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" preload="auto"></audio>
+    <audio id="vCor" src="https://archive.org/download/correct_202604/correct.mp3" preload="auto"></audio>
+    <audio id="vErr" src="https://archive.org/download/correct_202604/wrong.mp3" preload="auto"></audio>
+
+    <div class="main-card">
+        <div class="top-nav-bar"><p class="section-label">تحدي الحشائش والصحاري 🌵</p></div>
+        <div class="content">
+            <div id="scr-1" class="screen active-screen">
+                <img src="https://i.ibb.co/gKFwNMZ/image.png" class="teacher-img">
+                <p class="intro-name">أ. سعيد شعبان</p>
+                <input type="text" id="uName" placeholder="أدخل اسمك الثلاثي...">
+                <button id="startBtn" class="btn-main">ابدأ التحدي الآن 🏆</button>
+            </div>
+            <div id="scr-2" class="screen">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: bold; color: var(--primary); font-size: 20px;">
+                    <div id="q-count">السؤال: 1 / 55</div>
+                    <div id="s-val">النقاط: 0</div>
+                </div>
+                <div class="q-card"><div id="qText" class="q-text"></div></div>
+                <div id="feedback"></div>
+                <div class="btn-grid" id="options"></div>
+            </div>
+            <div id="scr-3" class="screen">
+                <h2 style="color: var(--accent); font-size: 35px;">تم التحدي بنجاح!</h2>
+                <div id="fName" style="font-size:26px; font-weight:bold;"></div>
+                <div id="fScore" style="font-size:80px; font-weight:900; color:var(--primary); margin: 20px 0;"></div>
+                <div id="motivationMsg"></div>
+                <p id="sendingMsg" style="color:var(--primary); font-weight:bold;">جاري حفظ النتيجة...</p>
+                <button class="btn-main" onclick="location.reload()">مرة أخرى 🔄</button>
+            </div>
+        </div>
+        <div class="footer-identity"><span>إعداد: أ. سعيد شعبان</span> | <span>📞 01551625493</span></div>
+    </div>
+
+<script>
+let score = 0, cur = 0, uName = "", startTime;
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwYnfNGajC14O8YDBVStJylmj-E6azdRUrigPdivddLXjQrb8dKJSK53_rEonzZh-wM8w/exec";
+const stageBoundaries = [11, 22, 33, 38, 55];
+const quiz = [
+    {q: "ينتشر نظام حشائش السافانا في الأطراف الشمالية لقارة أوروبا.", opts: ["صواب", "خطأ"], ans: 1, fb: "خطأ، ينتشر في الهند وباكستان"},
+    {q: "يُعد نظام الإستبس (الحشائش المعتدلة) أكبر نظام حشائش من حيث المساحة عالمياً.", opts: ["صواب", "خطأ"], ans: 0, fb: "صواب"},
+    {q: "تتسم جذور النباتات في نظام التندرا بأنها طويلة وعميقة جداً.", opts: ["صواب", "خطأ"], ans: 1, fb: "خطأ، جذور سطحية وقصيرة"},
+    {q: "يختفي نظام الصحاري الحارة تماماً من قارة أوروبا نظراً لموقعها الفلكي.", opts: ["صواب", "خطأ"], ans: 0, fb: "صواب"},
+    {q: "تُعد صحراء 'جوبي' في آسيا نموذجاً للصحاري الحارة.", opts: ["صواب", "خطأ"], ans: 1, fb: "خطأ، نموذج للصحاري المعتدلة"},
+    {q: "يعيش حيوان الرنة في نظام حشائش السافانا الحارة.", opts: ["صواب", "خطأ"], ans: 1, fb: "خطأ، يعيش في نظام التندرا"},
+    {q: "تتميز حشائش السافانا بارتفاع الحرارة طوال العام وسقوط الأمطار صيفاً.", opts: ["صواب", "خطأ"], ans: 0, fb: "صواب"},
+    {q: "كان لنظام حشائش الإستبس أهمية تاريخية كبرى لمرور 'طريق الحرير' به.", opts: ["صواب", "خطأ"], ans: 0, fb: "صواب"},
+    {q: "تنمو الطحالب والحشائش في نظام التندرا خلال فصل الشتاء الطويل.", opts: ["صواب", "خطأ"], ans: 1, fb: "خطأ، تنمو في فصل الصيف"},
+    {q: "تتسم تربة الصحاري المعتدلة بأنها خشنة ورملية وفقيرة في المواد العضوية.", opts: ["صواب", "خطأ"], ans: 0, fb: "صواب"},
+    {q: "يعيش حيوان النمر في نظام حشائش السافانا بآسيا ويعد من آكلات اللحوم.", opts: ["صواب", "خطأ"], ans: 0, fb: "صواب"},
+    {q: "يختفي نظام حشائش السافانا من قارة أوروبا بسبب:", opts: ["كثرة الجبال", "الموقع الفلكي للقارة", "ضيق المساحة", "جفاف التربة"], ans: 1, fb: "الموقع الفلكي للقارة"},
+    {q: "الأهمية التاريخية الكبرى لنظام حشائش الإستبس في آسيا ترجع لـ:", opts: ["وفرة المياه", "مرور طريق الحرير عبره", "كثرة الغابات", "بناء الأهرامات"], ans: 1, fb: "مرور طريق الحرير عبره"},
+    {q: "تتسم جذور النباتات في التندرا بأنها سطحية وقصيرة نتيجة:", opts: ["ندرة الأمطار", "تجمد التربة السفلية بشكل دائم", "شدة الرياح", "قلة الملوحة"], ans: 1, fb: "تجمد التربة السفلية"},
+    {q: "خلو قارة أوروبا تماماً من نظام الصحاري الحارة يرجع لـ:", opts: ["صغر مساحتها", "موقعها الفلكي في العروض المعتدلة والباردة", "كثرة السكان", "استواء سطحها"], ans: 1, fb: "موقعها الفلكي"},
+    {q: "ندرة السكان في نظام الصحاري الباردة بآسيا وأوروبا بسبب:", opts: ["كثرة الحيوانات", "قسوة المناخ وشدة البرودة", "وعورة التضاريس", "تلوث الهواء"], ans: 1, fb: "قسوة المناخ"},
+    {q: "تعتبر السافانا 'حديقة حيوان طبيعية' لأنها تضم:", opts: ["حيوانات قطبية فقط", "آكلات عشب وآكلات لحوم", "طيوراً مهاجرة فقط", "أسماكاً نهرية"], ans: 1, fb: "تضم آكلات عشب وآكلات لحوم"},
+    {q: "سيادة الجفاف في نظام الصحاري المعتدلة يرجع لوقوعها خلف:", opts: ["الغابات المطيرة", "سلاسل جبلية تمنع وصول الرياح الممطرة", "البحار المغلقة", "دائرة الاستواء"], ans: 1, fb: "سلاسل جبلية تمنع الرياح"},
+    {q: "تغطى أوراق نباتات الصحاري المعتدلة بطبقة شمعية لـ:", opts: ["جذب الحشرات", "الحفاظ على رطوبتها ومنع التبخر", "امتصاص الثلوج", "عكس الضوء"], ans: 1, fb: "الحفاظ على رطوبتها ومنع التبخر"},
+    {q: "انخفاض خصوبة التربة في نظام التندرا يرجع إلى:", opts: ["كثرة الزراعة", "بطء تحلل المواد العضوية للبرودة الشديدة", "الري بالرش", "الانبعاثات الكربونية"], ans: 1, fb: "بطء تحلل المواد العضوية"},
+    {q: "تعرض حشائش السافانا في آسيا للتناقص المستمر نتيجة:", opts: ["زحف الجليد", "الأنشطة البشرية كالنمو العمراني والرعي الجائر", "زيادة الأمطار", "هجرة الحيوانات"], ans: 1, fb: "الأنشطة البشرية"},
+    {q: "تكيف حيوانات التندرا مع الظروف المناخية القاسية بفضل:", opts: ["سرعتها العالية", "الفراء السميك الذي يغطي جسمها", "كبر حجمها", "قدرتها على السباحة"], ans: 1, fb: "الفراء السميك"},
+    {q: "وقوع نظام السافانا في الهند وباكستان بآسيا أدى لـ:", opts: ["سيادة الجفاف", "سقوط الأمطار خلال فصل الصيف", "تجمد الأنهار", "نمو غابات نفضية"], ans: 1, fb: "سقوط الأمطار صيفاً"},
+    {q: "ذوبان الجليد في نظام التندرا خلال فصل الصيف أدى لـ:", opts: ["جفاف التربة", "تصبح التربة السطحية رطبة ومستنقعية", "موت الطحالب", "هجرة حيوان الرنة"], ans: 1, fb: "تصبح التربة رطبة ومستنقعية"},
+    {q: "وقوع الصحاري المعتدلة خلف سلاسل جبلية شاهقة أدى لـ:", opts: ["زيادة الأمطار", "منع وصول الرياح الممطرة وسيادة الجفاف", "اعتدال الحرارة", "كثرة السكان"], ans: 1, fb: "منع وصول الرياح"},
+    {q: "النمو العمراني والتحول لزراعة المحاصيل في نطاق السافانا أدى لـ:", opts: ["زيادة مساحة الحشائش", "تراجع مساحة الحشائش وتعرضها للمخاطر", "حماية الحيوانات", "ثبات المناخ"], ans: 1, fb: "تراجع مساحة الحشائش"},
+    {q: "تجمد تربة الصحاري الباردة معظم شهور العام أدى لـ:", opts: ["سهولة الزراعة", "بيئة غير ملائمة لنمو معظم النباتات", "وفرة الأخشاب", "كثرة الموانئ"], ans: 1, fb: "بيئة غير ملائمة لنمو النباتات"},
+    {q: "الموقع الفلكي لآسيا وامتدادها الواسع في العروض المعتدلة أدى لـ:", opts: ["سيادة نظام واحد", "تمتعها بأكبر نظام إستبس مساحة في العالم", "اختفاء الصحاري", "جفاف دائم"], ans: 1, fb: "أكبر نظام إستبس مساحة"},
+    {q: "انخفاض درجات الحرارة في نظام التندرا طوال العام أدى بالنسبة للتربة لـ:", opts: ["زيادة خصوبتها", "تراكم المواد العضوية غير المتحللة بها", "تحولها لتربة طينية", "جفافها التام"], ans: 1, fb: "تراكم المواد العضوية غير المتحللة"},
+    {q: "الصيد الجائر للحيوانات البرية في نظام الإستبس أدى لـ:", opts: ["زيادة أعدادها", "تعرض العديد منها لخطر الانقراض", "تحسن البيئة", "نمو النباتات"], ans: 1, fb: "تعرض العديد منها لخطر الانقراض"},
+    {q: "استغلال الإنسان لمناطق التندرا في التعدين والأنشطة البشرية أدى لـ:", opts: ["نقاء البيئة", "تلوث البيئة وتهديد الحياة البرية", "زيادة الجليد", "اعتدال الحرارة"], ans: 1, fb: "تلوث البيئة"},
+    {q: "تمتع نظام الإستبس بحشائش قصيرة ولينة أدى لـ:", opts: ["استخدامه كأخشاب", "أهميته كمرعى طبيعي للثروة الحيوانية", "صعوبة التنقل", "ندرة الحيوانات"], ans: 1, fb: "أهميته كمرعى طبيعي"},
+    {q: "سقوط كميات قليلة من الأمطار والثلوج في الصحاري المعتدلة شتاءً أدى لـ:", opts: ["نمو غابات كثيفة", "نمو نباتات قليلة ومتناثرة مثل السدر والشيح", "فيضان الأنهار", "تجمد البحار"], ans: 1, fb: "نمو نباتات قليلة ومتناثرة"},
+    {q: "حشائش حارة تتميز بارتفاع الحرارة طوال العام وسقوط مطر صيفي:", opts: ["الإستبس", "السافانا", "التندرا", "النفضية"], ans: 1, fb: "السافانا"},
+    {q: "أكبر نظام حشائش مساحة في العالم ويقع في العروض المعتدلة:", opts: ["السافانا", "الإستبس", "التندرا", "المدارية"], ans: 1, fb: "الإستبس"},
+    {q: "نظام بيئي بارد يقع داخل الدائرة القطبية ويتميز بالطحالب وحيوان الرنة:", opts: ["الصحاري الحارة", "الإستبس", "التندرا", "السافانا"], ans: 2, fb: "التندرا"},
+    {q: "صحراء معتدلة تقع في دولتي منغوليا وشمال الصين بآسيا:", opts: ["الربع الخالي", "صحراء جوبي", "الصحراء الكبرى", "سيبيريا"], ans: 1, fb: "صحراء جوبي"},
+    {q: "نظام صحراوي يكاد يخلو من السكان لنفاذ الموارد وقسوة المناخ والبرودة:", opts: ["الصحاري المعتدلة", "الصحاري الحارة", "الصحاري الباردة", "الإستبس"], ans: 2, fb: "الصحاري الباردة"},
+    {q: "يمتد نظام السافانا في آسيا بدولتي الهند و:", opts: ["اليابان", "باكستان", "روسيا", "كوريا"], ans: 1, fb: "باكستان"},
+    {q: "يُعد نظام حشائش ........ أكبر نظام حشائش من حيث المساحة عالمياً:", opts: ["السافانا", "الإستبس", "التندرا", "الصنوبرية"], ans: 1, fb: "الإستبس"},
+    {q: "من أشهر الحيوانات التي تعيش في السافانا وتُعد من آكلات العشب:", opts: ["النمر", "الظباء والأبقار", "الرنة", "الدب"], ans: 1, fb: "الظباء والأبقار"},
+    {q: "تتميز حشائش السافانا في آسيا بأنها ........ من مثيلتها في أفريقيا:", opts: ["أكثر طولاً", "أقل طولاً وكثافة", "مساوية", "دائمة الخضرة"], ans: 1, fb: "أقل طولاً وكثافة"},
+    {q: "تمتد حشائش الإستبس في قارة أوروبا بشكل رئيسي في جهة:", opts: ["الشمال", "الشرق", "الغرب", "الجنوب"], ans: 1, fb: "الشرق"},
+    {q: "يُعرف نظام الحشائش الباردة في أقصى شمال آسيا وأوروبا بنظام:", opts: ["السافانا", "التندرا", "الإستبس", "الموسمية"], ans: 1, fb: "التندرا"},
+    {q: "تتكون الطبقة السطحية من تربة التندرا وتصبح ........ خلال فصل الصيف:", opts: ["جافة", "رطبة ومستنقعية", "رملية", "صخرية"], ans: 1, fb: "رطبة ومستنقعية"},
+    {q: "ينتشر نظام الصحاري الحارة في آسيا في جهة:", opts: ["الشرق", "الغرب (شبه الجزيرة العربية)", "الشمال", "الوسط"], ans: 1, fb: "الغرب"},
+    {q: "من أشهر نباتات الصحاري المعتدلة بآسيا أشجار:", opts: ["الزان", "السدر والشيح", "الساج", "المطاط"], ans: 1, fb: "السدر والشيح"},
+    {q: "توجد الصحاري المعتدلة في قارة أوروبا في مساحة صغيرة من جهة:", opts: ["الغرب", "الشرق", "الشمال", "الجنوب"], ans: 1, fb: "الشرق"},
+    {q: "تتميز الصحاري المعتدلة بآسيا بسقوط الأمطار والثلوج في فصل:", opts: ["الصيف", "الشتاء", "الخريف", "الربيع"], ans: 1, fb: "الشتاء"},
+    {q: "تُعرف الصحاري الباردة بأنها تقع في المناطق القريبة من القطب:", opts: ["الجنوبي", "الشمالي", "الشرقي", "الغربي"], ans: 1, fb: "الشمالي"}
+];
+
+document.getElementById('startBtn').onclick = function() {
+    uName = document.getElementById('uName').value;
+    if(uName.trim().length < 5) return alert("يرجى كتابة الاسم الثلاثي المعتمد للمشاركة في لوحة الشرف");
+    startTime = Date.now();
+    document.getElementById('scr-1').classList.remove('active-screen');
+    document.getElementById('scr-2').classList.add('active-screen');
+    document.getElementById('stagesNav').style.display = 'flex'; 
+    loadQ();
+};
+
+function loadQ() {
+    const q = quiz[cur];
+    document.getElementById('qText').innerText = q.q;
+    document.getElementById('q-count').innerText = "السؤال: " + (cur+1) + " / " + quiz.length;
+    document.getElementById('feedback').style.display = 'none';
+    
+    // التنسيق الديناميكي لشريط التقدم
+    let currentStageIdx = stageBoundaries.findIndex(limit => cur < limit);
+    document.querySelectorAll('.stage-item').forEach((item, idx) => {
+        item.classList.remove('current', 'done');
+        if (idx === currentStageIdx) item.classList.add('current');
+        else if (idx < currentStageIdx) item.classList.add('done');
+    });
+
+    const optsDiv = document.getElementById('options');
+    optsDiv.innerHTML = "";
+    q.opts.forEach((o, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn-opt'; 
+        b.innerText = o;
+        b.onclick = () => check(i, b);
+        optsDiv.appendChild(b);
+    });
+}
+
+function check(idx, b) {
+    const q = quiz[cur];
+    const allButtons = document.querySelectorAll('.btn-opt');
+    allButtons.forEach(btn => btn.onclick = null);
+    if(idx === q.ans) {
+        score++; 
+        b.classList.add('correct');
+        sCor.play(); setTimeout(() => { vCor.play(); }, 250); 
+    } else {
+        b.classList.add('wrong');
+        allButtons[q.ans].classList.add('correct'); 
+        sErr.play(); setTimeout(() => { vErr.play(); }, 250);
+    }
+    document.getElementById('feedback').innerText = "💡 تأكيد: " + q.fb;
+    document.getElementById('feedback').style.display = 'block';
+    document.getElementById('s-val').innerText = "النقاط: " + score;
+    setTimeout(() => { cur++; if(cur < quiz.length) loadQ(); else finish(); }, 3500);
+}
+
+function finish() {
+    const durationSeconds = Math.floor((Date.now() - startTime) / 1000);
+    const percentage = (score / quiz.length) * 100;
+    let feedbackMsg = "", feedbackColor = "#1e3a8a";
+    if (percentage >= 90) feedbackMsg = "أداء مذهل! أنت خبير في النظم البيئية والحشائش 🌵🏆";
+    else if (percentage >= 75) feedbackMsg = "ممتاز جداً يا بطل! مستوى رائع في معرفة النظم الصحراوية 🌟";
+    else if (percentage >= 50) feedbackMsg = "أداء جيد، أنصحك بمراجعة أنواع الحشائش والخصائص المناخية 💪";
+    else feedbackMsg = "لا بأس، راجع بنك الأسئلة جيداً وحاول مرة أخرى! 🚩";
+
+    document.getElementById('stagesNav').style.display = 'none';
+    document.getElementById('scr-2').classList.remove('active-screen');
+    document.getElementById('scr-3').classList.add('active-screen');
+    document.getElementById('fName').innerText = uName;
+    document.getElementById('fScore').innerText = score + " / " + quiz.length;
+    document.getElementById('motivationMsg').innerHTML = `<div style="color:${feedbackColor}; margin:15px 0; font-size:22px; border:3px solid ${feedbackColor}; padding:15px; border-radius:15px; font-weight:bold;">${feedbackMsg}</div>`;
+    
+    const lessonName = "نظم الحشائش ونظم الصحاري في قارتي آسيا وأوروبا";
+    const finalUrl = SCRIPT_URL + "?name=" + encodeURIComponent(uName) + "&score=" + encodeURIComponent(score) + "&duration=" + encodeURIComponent(durationSeconds) + "&lesson=" + encodeURIComponent(lessonName);
+    const sender = new Image();
+    sender.src = finalUrl;
+    sender.onload = sender.onerror = () => document.getElementById('sendingMsg').innerText = "✅ تم حفظ نتيجتك بنجاح!";
+}
+</script>
+</body>
+</html>
